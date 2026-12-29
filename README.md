@@ -15,6 +15,8 @@ Olist is an online marketplace in Brazil. Of 96,470 delivered orders between 201
 5. **Late shipping is concentrated.** 50 of 2,959 sellers (1.7%) account for 40% of shipments that missed the seller's own deadline.
 6. **Most promises are very cautious.** The typical order is promised in 24 days and arrives in 10.
 
+![Days spent with the seller and with the carrier](images/who-loses-the-time.png)
+
 ## What I would do about it
 
 - Take the Rio route and the February to March 2018 delays to the carriers first. That is where most late orders are.
