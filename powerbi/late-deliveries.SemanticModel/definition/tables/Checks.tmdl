@@ -1,0 +1,46 @@
+/// Test results for March to August 2018, from src/train.py.
+table Checks
+
+	/// If staff check the riskiest tenth of orders, the share that really arrives late.
+	measure 'Late among checked' = SUM(Checks[Late share])
+		formatString: 0.0%;-0.0%;0.0%
+
+	/// Of all late orders, the share found among the checked ones.
+	measure 'Late orders caught' = SUM(Checks[Caught share])
+		formatString: 0.0%;-0.0%;0.0%
+
+	column Method
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Method
+		sortByColumn: Place
+
+	column Place
+		dataType: int64
+		isHidden
+		summarizeBy: none
+		sourceColumn: Place
+
+	column 'Late share'
+		dataType: double
+		isHidden
+		summarizeBy: none
+		sourceColumn: Late share
+
+	column 'Caught share'
+		dataType: double
+		isHidden
+		summarizeBy: none
+		sourceColumn: Caught share
+
+	partition Checks = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(File.Contents(DataFolder & "model.csv"), [Delimiter = ",", Encoding = 65001]),
+				    Headers = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
+				    Renamed = Table.RenameColumns(Headers, {{"place", "Place"}, {"method", "Method"}, {"late_among_checked", "Late share"}, {"late_caught", "Caught share"}}),
+				    Typed = Table.TransformColumnTypes(Renamed, {{"Place", Int64.Type}, {"Method", type text}, {"Late share", type number}, {"Caught share", type number}}, "en-US"),
+				    AsShare = Table.TransformColumns(Typed, {{"Late share", each _ / 100, type number}, {"Caught share", each _ / 100, type number}})
+				in
+				    AsShare

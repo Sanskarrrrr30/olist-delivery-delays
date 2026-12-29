@@ -1,0 +1,7 @@
+relationship orders_to_dates
+	fromColumn: Orders.'Order date'
+	toColumn: Dates.Date
+
+relationship orders_to_states
+	fromColumn: Orders.'State code'
+	toColumn: States.'State code'

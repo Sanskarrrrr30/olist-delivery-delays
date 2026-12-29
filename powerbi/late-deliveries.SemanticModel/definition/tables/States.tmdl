@@ -1,0 +1,23 @@
+table States
+
+	column 'State code'
+		dataType: string
+		isKey
+		summarizeBy: none
+		sourceColumn: State code
+
+	column State
+		dataType: string
+		summarizeBy: none
+		sourceColumn: State
+
+	partition States = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(File.Contents(DataFolder & "states.csv"), [Delimiter = ",", Encoding = 65001]),
+				    Headers = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
+				    Renamed = Table.RenameColumns(Headers, {{"state_code", "State code"}, {"state", "State"}}),
+				    Typed = Table.TransformColumnTypes(Renamed, {{"State code", type text}, {"State", type text}})
+				in
+				    Typed

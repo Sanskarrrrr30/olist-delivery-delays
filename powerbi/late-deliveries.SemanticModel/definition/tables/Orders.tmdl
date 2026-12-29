@@ -1,0 +1,202 @@
+/// One row per delivered order, January 2017 to August 2018.
+table Orders
+
+	/// Delivered orders. One row is one order, so nothing is counted twice.
+	measure 'Total orders' = COUNTROWS(Orders)
+		formatString: #,0
+
+	/// Orders delivered after the promised day.
+	measure 'Late orders' = SUM(Orders[Late])
+		formatString: #,0
+
+	/// Share of delivered orders that came late.
+	measure 'Late %' = DIVIDE([Late orders], [Total orders])
+		formatString: 0.0%;-0.0%;0.0%
+
+	/// Late % that stays empty for groups too small to judge.
+	measure 'Late % (100+ orders)' = IF([Total orders] >= 100, [Late %])
+		formatString: 0.0%;-0.0%;0.0%
+
+	/// How much of all late orders in view this group holds.
+	measure 'Share of late orders' = DIVIDE([Late orders], CALCULATE([Late orders], ALLSELECTED(Orders), ALLSELECTED(States)))
+		formatString: 0.0%;-0.0%;0.0%
+
+	/// From purchase until the carrier takes the parcel.
+	measure 'Avg days with seller' = AVERAGE(Orders[Seller days])
+		formatString: 0.0
+
+	/// From carrier pickup until delivery.
+	measure 'Avg days with carrier' = AVERAGE(Orders[Carrier days])
+		formatString: 0.0
+
+	/// From purchase until the promised day.
+	measure 'Avg promised days' = AVERAGE(Orders[Promised days])
+		formatString: 0.0
+
+	/// Of the late orders, how many had left the seller before its deadline. Skips broken timestamps.
+	measure 'Late with seller on time %' =
+				DIVIDE(
+				    CALCULATE([Late orders], Orders[Seller late] = 0, NOT ISBLANK(Orders[Carrier days])),
+				    CALCULATE([Late orders], NOT ISBLANK(Orders[Carrier days]))
+				)
+		formatString: 0.0%;-0.0%;0.0%
+
+	/// Orders that missed the seller's own shipping deadline.
+	measure 'Late shipments' = SUM(Orders[Seller late])
+		formatString: #,0
+
+	/// Late shipments, shown only for the ten sellers with the most.
+	measure 'Late shipments (top 10 sellers)' =
+				VAR Place = RANKX(ALLSELECTED(Orders[Seller]), [Late shipments], , DESC, SKIP)
+				RETURN IF(Place <= 10, [Late shipments])
+		formatString: #,0
+
+	/// Orders with a review.
+	measure 'Reviews' = COUNT(Orders[Review score])
+		formatString: #,0
+
+	/// Reviews with the lowest score.
+	measure 'One-star reviews' = CALCULATE([Reviews], Orders[Review score] = 1)
+		formatString: #,0
+
+	/// Share of reviews that gave one star.
+	measure 'One-star %' = DIVIDE([One-star reviews], [Reviews])
+		formatString: 0.0%;-0.0%;0.0%
+
+	/// Average review score out of 5.
+	measure 'Average score' = AVERAGE(Orders[Review score])
+		formatString: 0.00
+
+	/// Sentence at the top of page 1. Follows the state filter.
+	measure 'Headline: when and where' =
+				VAR Months = FILTER(VALUES(Dates[Month start]), NOT ISBLANK([Late % (100+ orders)]))
+				VAR Worst = MAXX(TOPN(1, Months, [Late %], DESC), Dates[Month start])
+				RETURN FORMAT([Late orders], "#,0") & " of " & FORMAT([Total orders], "#,0") & " orders arrived late: "
+				    & FORMAT([Late %], "0.0%") & "."
+				    & IF(NOT ISBLANK(Worst), " The worst month was " & FORMAT(Worst, "mmmm yyyy") & ".")
+
+	/// Sentence at the top of page 2.
+	measure 'Headline: who loses the time' =
+				VAR LateDays = CALCULATE([Avg days with carrier], Orders[Late] = 1)
+				VAR OtherDays = CALCULATE([Avg days with carrier], Orders[Late] = 0)
+				RETURN "In " & FORMAT([Late with seller on time %], "0%") & " of late orders the seller shipped on time. Late parcels spend "
+				    & FORMAT(LateDays, "0") & " days with the carrier, others " & FORMAT(OtherDays, "0") & "."
+
+	/// Sentence at the top of page 3.
+	measure 'Headline: what it costs' =
+				FORMAT(CALCULATE([One-star %], Orders[Late] = 1), "0%") & " of reviews for late orders gave one star. For orders that came on time it was "
+				    & FORMAT(CALCULATE([One-star %], Orders[Late] = 0), "0%") & "."
+
+	column 'Order date'
+		dataType: dateTime
+		isHidden
+		formatString: yyyy-mm-dd
+		summarizeBy: none
+		sourceColumn: Order date
+
+	column 'State code'
+		dataType: string
+		isHidden
+		summarizeBy: none
+		sourceColumn: State code
+
+	column Seller
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Seller
+
+	column Late
+		dataType: int64
+		isHidden
+		summarizeBy: none
+		sourceColumn: Late
+
+	column 'Seller late'
+		dataType: int64
+		isHidden
+		summarizeBy: none
+		sourceColumn: Seller late
+
+	column 'Days after promise'
+		dataType: int64
+		summarizeBy: none
+		sourceColumn: Days after promise
+
+	column 'Promised days'
+		dataType: int64
+		summarizeBy: none
+		sourceColumn: Promised days
+
+	column 'Seller days'
+		dataType: double
+		summarizeBy: none
+		sourceColumn: Seller days
+
+	column 'Carrier days'
+		dataType: double
+		summarizeBy: none
+		sourceColumn: Carrier days
+
+	column 'Goods value'
+		dataType: double
+		formatString: #,0.00
+		summarizeBy: none
+		sourceColumn: Goods value
+
+	column 'Review score'
+		dataType: int64
+		summarizeBy: none
+		sourceColumn: Review score
+
+	column Result
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Result
+
+	column 'Seller shipped'
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Seller shipped
+
+	column Arrival
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Arrival
+		sortByColumn: 'Arrival order'
+
+	column 'Arrival order'
+		dataType: int64
+		isHidden
+		summarizeBy: none
+		sourceColumn: Arrival order
+
+	partition Orders = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(File.Contents(DataFolder & "orders.csv"), [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+				    Headers = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
+				    Kept = Table.RemoveColumns(Headers, {"order_id"}),
+				    Renamed = Table.RenameColumns(Kept, {
+				        {"order_date", "Order date"}, {"state_code", "State code"}, {"seller", "Seller"}, {"late", "Late"},
+				        {"seller_shipped_late", "Seller late"}, {"days_after_promise", "Days after promise"},
+				        {"promised_days", "Promised days"}, {"seller_days", "Seller days"}, {"carrier_days", "Carrier days"},
+				        {"goods_value", "Goods value"}, {"review_score", "Review score"}}),
+				    Typed = Table.TransformColumnTypes(Renamed, {
+				        {"Order date", type date}, {"State code", type text}, {"Seller", type text}, {"Late", Int64.Type},
+				        {"Seller late", Int64.Type}, {"Days after promise", Int64.Type}, {"Promised days", Int64.Type},
+				        {"Seller days", type number}, {"Carrier days", type number}, {"Goods value", type number},
+				        {"Review score", Int64.Type}}, "en-US"),
+				    Result = Table.AddColumn(Typed, "Result", each if [Late] = 1 then "Late" else "On time", type text),
+				    Shipped = Table.AddColumn(Result, "Seller shipped", each if [Seller late] = 1 then "Seller shipped late" else "Seller shipped on time", type text),
+				    Arrival = Table.AddColumn(Shipped, "Arrival", each
+				        if [Days after promise] <= -8 then "8+ days early"
+				        else if [Days after promise] <= -1 then "1-7 days early"
+				        else if [Days after promise] = 0 then "On the day"
+				        else if [Days after promise] <= 3 then "1-3 days late"
+				        else if [Days after promise] <= 7 then "4-7 days late"
+				        else "8+ days late", type text),
+				    Order = Table.AddColumn(Arrival, "Arrival order", each
+				        List.PositionOf({"8+ days early", "1-7 days early", "On the day", "1-3 days late", "4-7 days late", "8+ days late"}, [Arrival]), Int64.Type)
+				in
+				    Order

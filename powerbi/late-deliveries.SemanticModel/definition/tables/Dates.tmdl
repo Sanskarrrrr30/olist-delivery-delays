@@ -1,0 +1,39 @@
+table Dates
+	dataCategory: Time
+
+	column Date
+		dataType: dateTime
+		isKey
+		formatString: yyyy-mm-dd
+		summarizeBy: none
+		sourceColumn: Date
+
+	column Month
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Month
+		sortByColumn: 'Month start'
+
+	column 'Month start'
+		dataType: dateTime
+		isHidden
+		formatString: yyyy-mm-dd
+		summarizeBy: none
+		sourceColumn: Month start
+
+	column Year
+		dataType: int64
+		summarizeBy: none
+		sourceColumn: Year
+
+	partition Dates = m
+		mode: import
+		source =
+				let
+				    Days = List.Dates(#date(2017, 1, 1), Duration.Days(#date(2018, 8, 31) - #date(2017, 1, 1)) + 1, #duration(1, 0, 0, 0)),
+				    Source = Table.FromList(Days, Splitter.SplitByNothing(), type table [Date = date]),
+				    MonthStart = Table.AddColumn(Source, "Month start", each Date.StartOfMonth([Date]), type date),
+				    Month = Table.AddColumn(MonthStart, "Month", each Date.ToText([Date], "MMM yy", "en-US"), type text),
+				    Year = Table.AddColumn(Month, "Year", each Date.Year([Date]), Int64.Type)
+				in
+				    Year

@@ -1,0 +1,2 @@
+/// Folder that holds the files made by src/export_powerbi.py. End it with a backslash.
+expression DataFolder = "C:\olist-delivery-delays\data\powerbi\" meta [IsParameterQuery=true, Type="Text", IsParameterQueryRequired=true]
