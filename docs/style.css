@@ -1,0 +1,70 @@
+@font-face { font-family: Barlow; font-weight: 400; src: url(fonts/barlow-400.woff2) format("woff2"); font-display: swap; }
+@font-face { font-family: Barlow; font-weight: 500; src: url(fonts/barlow-500.woff2) format("woff2"); font-display: swap; }
+@font-face { font-family: Barlow; font-weight: 600; src: url(fonts/barlow-600.woff2) format("woff2"); font-display: swap; }
+
+:root {
+  color-scheme: light;
+  --blue: #00416b;          /* Brazilian post office blue and yellow */
+  --yellow: #ffd400;
+  --ink: #17212b;
+  --soft: #51606e;
+  --line: #dde2e7;
+  --late: #c2371b;
+  --seller: #c98500;
+  --carrier: #1f5fa8;
+  --quiet: #aeb8c2;
+}
+* { box-sizing: border-box; }
+body { margin: 0; font: 400 17px/1.5 Barlow, "Segoe UI", sans-serif; color: var(--ink); background: #fff; }
+.wrap { max-width: 1080px; margin: 0 auto; padding: 0 24px; }
+a { color: var(--carrier); }
+:focus-visible { outline: 3px solid var(--carrier); outline-offset: 2px; }
+
+header { background: var(--blue); color: #fff; border-bottom: 8px solid var(--yellow); }
+header .wrap { padding-top: 28px; padding-bottom: 24px; }
+h1 { font-size: clamp(30px, 5vw, 44px); font-weight: 600; line-height: 1.1; margin: 0 0 8px; }
+header p { margin: 0; color: #d5e3ee; max-width: 60ch; }
+
+.bar { position: sticky; top: 0; z-index: 2; background: #fff; border-bottom: 1px solid var(--line); }
+.bar .wrap { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 0 24px; }
+nav { display: flex; gap: 24px; }
+nav a { padding: 14px 0 11px; color: var(--soft); text-decoration: none; border-bottom: 3px solid transparent; }
+nav a:hover { color: var(--ink); }
+nav a[aria-current] { color: var(--ink); font-weight: 600; border-color: var(--blue); }
+label { color: var(--soft); }
+select { font: inherit; color: var(--ink); padding: 6px 8px; min-height: 40px; border: 1px solid var(--quiet); border-radius: 4px; background: #fff; }
+
+main.wrap { min-height: 70vh; padding-top: 28px; padding-bottom: 40px; outline: none; }
+.lead { font-size: clamp(21px, 2.6vw, 27px); line-height: 1.35; font-weight: 500; max-width: 34em; margin: 0 0 28px; text-wrap: pretty; }
+.cols { display: grid; grid-template-columns: 5fr 4fr; gap: 28px 56px; align-items: start; }
+section { margin-bottom: 40px; min-width: 0; }
+h2 { font-size: 20px; font-weight: 600; margin: 0 0 2px; }
+.note { color: var(--soft); font-size: 15px; margin: 0 0 14px; max-width: 62ch; }
+svg { display: block; width: 100%; height: auto; overflow: visible; }
+svg text { font: 400 14px Barlow, "Segoe UI", sans-serif; fill: var(--soft); }
+svg text.v { fill: var(--ink); font-weight: 600; }
+svg text.w { fill: #fff; font-weight: 600; }
+.hit { fill: transparent; }
+[data-tip]:hover, [data-tip]:focus-visible { filter: brightness(.88); }
+.tile { cursor: pointer; }
+.tile text:not(.w) { fill: var(--ink); }
+.key { display: flex; flex-wrap: wrap; gap: 4px 20px; font-size: 15px; color: var(--soft); margin: 0 0 10px; }
+.key i { display: inline-block; width: 12px; height: 12px; border-radius: 2px; margin-right: 6px; }
+
+details { margin-top: 12px; font-size: 15px; }
+summary { color: var(--carrier); cursor: pointer; width: fit-content; }
+.scroll { overflow-x: auto; }
+table { border-collapse: collapse; margin-top: 8px; font-variant-numeric: tabular-nums; }
+th, td { text-align: right; padding: 5px 16px 5px 0; border-bottom: 1px solid var(--line); white-space: nowrap; }
+th { font-weight: 500; color: var(--soft); }
+th:first-child, td:first-child { text-align: left; }
+
+footer.wrap { border-top: 1px solid var(--line); padding-top: 16px; padding-bottom: 32px; color: var(--soft); font-size: 15px; }
+#tip { position: fixed; z-index: 3; pointer-events: none; background: var(--ink); color: #fff; padding: 7px 10px; border-radius: 4px; font-size: 15px; line-height: 1.4; max-width: 250px; white-space: pre-line; }
+
+@media (max-width: 800px) {
+  .cols { grid-template-columns: 1fr; }
+  .wrap { padding-left: 16px; padding-right: 16px; }
+  nav { gap: 14px; font-size: 15px; white-space: nowrap; }
+  .bar label { padding-bottom: 8px; }
+}
