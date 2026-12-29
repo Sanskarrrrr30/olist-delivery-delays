@@ -1,0 +1,31 @@
+{
+  "name": "post-office.json",
+  "dataColors": [
+    "#1F5FA8",
+    "#C98500",
+    "#C2371B",
+    "#AEB8C2",
+    "#00416B",
+    "#51606E"
+  ],
+  "background": "#FFFFFF",
+  "foreground": "#17212B",
+  "tableAccent": "#00416B",
+  "textClasses": {
+    "label": {
+      "fontFace": "Segoe UI",
+      "fontSize": 10,
+      "color": "#51606E"
+    },
+    "title": {
+      "fontFace": "Segoe UI Semibold",
+      "fontSize": 13,
+      "color": "#17212B"
+    },
+    "callout": {
+      "fontFace": "Segoe UI Semibold",
+      "fontSize": 28,
+      "color": "#17212B"
+    }
+  }
+}
