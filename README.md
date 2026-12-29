@@ -2,7 +2,7 @@
 
 Olist is an online marketplace in Brazil. Of 96,470 delivered orders between 2016 and 2018, 6,534 arrived after the day the customer was promised. This project finds out where the time was lost, what it did to reviews, and whether a late order can be spotted early.
 
-**[Open the dashboard](https://sanskarrrrr30.github.io/olist-delivery-delays/)**
+**[Open the dashboard](https://sanskarrrrr30.github.io/olist-delivery-delays/)** or [download the Power BI report](https://github.com/Sanskarrrrr30/olist-delivery-delays/raw/main/powerbi/late-deliveries.pbix)
 
 ![Late rate by month and by state](images/when-and-where.png)
 
@@ -43,19 +43,35 @@ The simple "spare days" rule gets most of the way there, and the model adds a li
 
 About three in four alerts are false alarms, so this suits a cheap action like a message, not a refund. An earlier version that predicted at the moment of purchase was barely better than ranking by state, so I moved the prediction to carrier handover.
 
+## Power BI report
+
+The same analysis as a three-page Power BI report. The state filter applies to all pages.
+
+![Late rate by month and state in Power BI](images/powerbi-when-and-where.jpg)
+![Days with the seller and the carrier, and the sellers with most late shipments](images/powerbi-who-loses-the-time.jpg)
+![One-star reviews by arrival day, and the late-order model against simple rules](images/powerbi-what-it-costs.jpg)
+
+To look at it, open [`late-deliveries.pbix`](powerbi/late-deliveries.pbix) in Power BI Desktop (free, Windows). The data is inside the file.
+
+The model has one row per order, linked to a date table and a state table. All figures are DAX measures. The totals match the SQL results: 96,203 orders placed from January 2017, of which 6,531 were late. The report leaves out the few hundred orders from 2016.
+
+`late-deliveries.pbip` is the same report saved as text files, so changes show up in Git. To load the data yourself, run `python src/export_powerbi.py`, open the `.pbip`, set the `DataFolder` parameter to your `data\powerbi\` folder under Transform data, and refresh.
+
 ## How it works
 
 ```
 Kaggle CSVs -> PostgreSQL raw tables -> mart.fact_orders (one row per order) -> SQL answers
                                                                              -> model
                                                                              -> dashboard (docs/)
+                                                                             -> Power BI report (powerbi/)
 ```
 
 | Folder | What is in it |
 |---|---|
 | `sql/` | Tables, the one-row-per-order model, data checks, and the six questions in `sql/analysis/` |
-| `src/` | Download, load, model inputs, training, dashboard export |
+| `src/` | Download, load, model inputs, training, dashboard and Power BI exports |
 | `docs/` | The dashboard: plain HTML, CSS and JavaScript, no libraries |
+| `powerbi/` | The Power BI report as one file (`.pbix`) and as text files (`.pbip`) |
 | `tests/` | Awkward made-up orders loaded into a real PostgreSQL, and a check that the model never sees the future |
 
 Choices that change the numbers:
@@ -104,4 +120,4 @@ python -m http.server -d docs       # dashboard at http://localhost:8000
 
 ## Data and licence
 
-[Brazilian E-Commerce Public Dataset by Olist](https://www.kaggle.com/datasets/olistbr/brazilian-ecommerce), CC BY-NC-SA 4.0. The raw files are not in this repo. `docs/data.json` holds totals made from them and keeps the same licence. The code is under the MIT licence. The Barlow font is under the SIL Open Font License.
+[Brazilian E-Commerce Public Dataset by Olist](https://www.kaggle.com/datasets/olistbr/brazilian-ecommerce), CC BY-NC-SA 4.0. The raw files are not in this repo. `docs/data.json` holds totals made from them, and `powerbi/late-deliveries.pbix` holds a reduced table of orders. Both keep the same licence. The code is under the MIT licence. The Barlow font is under the SIL Open Font License.
