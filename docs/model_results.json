@@ -1,0 +1,141 @@
+{
+ "choose": {
+  "orders": 30509,
+  "late_orders": 2621,
+  "late_pct": 8.6,
+  "models": {
+   "rule: fewest days left": {
+    "auc_monthly_mean": 0.592,
+    "average_precision": 0.194,
+    "flagged_orders": 3053,
+    "late_among_flagged_pct": 16.4,
+    "late_orders_caught_pct": 19.1
+   },
+   "rule: fewest spare days": {
+    "auc_monthly_mean": 0.696,
+    "average_precision": 0.26,
+    "flagged_orders": 3053,
+    "late_among_flagged_pct": 23.9,
+    "late_orders_caught_pct": 27.8
+   },
+   "logistic regression": {
+    "auc_monthly_mean": 0.748,
+    "average_precision": 0.265,
+    "flagged_orders": 3053,
+    "late_among_flagged_pct": 28.0,
+    "late_orders_caught_pct": 32.7
+   },
+   "boosted trees": {
+    "auc_monthly_mean": 0.723,
+    "average_precision": 0.29,
+    "flagged_orders": 3053,
+    "late_among_flagged_pct": 25.9,
+    "late_orders_caught_pct": 30.1
+   }
+  }
+ },
+ "report": {
+  "orders": 39759,
+  "late_orders": 2977,
+  "late_pct": 7.5,
+  "models": {
+   "rule: fewest days left": {
+    "auc_monthly_mean": 0.657,
+    "average_precision": 0.225,
+    "flagged_orders": 3978,
+    "late_among_flagged_pct": 16.0,
+    "late_orders_caught_pct": 21.3
+   },
+   "rule: fewest spare days": {
+    "auc_monthly_mean": 0.764,
+    "average_precision": 0.276,
+    "flagged_orders": 3978,
+    "late_among_flagged_pct": 23.9,
+    "late_orders_caught_pct": 31.9
+   },
+   "logistic regression": {
+    "auc_monthly_mean": 0.804,
+    "average_precision": 0.253,
+    "flagged_orders": 3978,
+    "late_among_flagged_pct": 26.7,
+    "late_orders_caught_pct": 35.7
+   },
+   "boosted trees": {
+    "auc_monthly_mean": 0.799,
+    "average_precision": 0.303,
+    "flagged_orders": 3978,
+    "late_among_flagged_pct": 27.2,
+    "late_orders_caught_pct": 36.4
+   }
+  }
+ },
+ "winner": "logistic regression",
+ "by_month": [
+  {
+   "month": "2018-03",
+   "orders": 7042,
+   "late_pct": 20.3,
+   "auc": 0.713,
+   "late_among_flagged_pct": 50.6,
+   "caught_pct": 24.9
+  },
+  {
+   "month": "2018-04",
+   "orders": 6888,
+   "late_pct": 5.6,
+   "auc": 0.835,
+   "late_among_flagged_pct": 26.0,
+   "caught_pct": 46.4
+  },
+  {
+   "month": "2018-05",
+   "orders": 6895,
+   "late_pct": 6.7,
+   "auc": 0.783,
+   "late_among_flagged_pct": 24.1,
+   "caught_pct": 35.7
+  },
+  {
+   "month": "2018-06",
+   "orders": 6020,
+   "late_pct": 1.5,
+   "auc": 0.84,
+   "late_among_flagged_pct": 8.0,
+   "caught_pct": 54.5
+  },
+  {
+   "month": "2018-07",
+   "orders": 5949,
+   "late_pct": 2.3,
+   "auc": 0.795,
+   "late_among_flagged_pct": 10.9,
+   "caught_pct": 47.1
+  },
+  {
+   "month": "2018-08",
+   "orders": 6965,
+   "late_pct": 6.7,
+   "auc": 0.86,
+   "late_among_flagged_pct": 35.7,
+   "caught_pct": 53.3
+  }
+ ],
+ "weights": {
+  "spare_days": -0.58,
+  "distance_km": 0.5,
+  "days_left": -0.4,
+  "usual_carrier_days": 0.25,
+  "days_with_seller": 0.24,
+  "overall_late_30d": -0.19,
+  "sellers": -0.16,
+  "seller_late_90d": 0.13,
+  "shipped_late": 0.12,
+  "state_late_30d": 0.11,
+  "items": -0.11,
+  "weekday": 0.08,
+  "weight_g": 0.06,
+  "seller_orders_90d": 0.04,
+  "freight_value": 0.0,
+  "goods_value": 0.0
+ }
+}
