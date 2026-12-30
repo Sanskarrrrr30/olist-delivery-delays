@@ -52,7 +52,7 @@ svg text.w { fill: #fff; font-weight: 600; }
 .key i { display: inline-block; width: 12px; height: 12px; border-radius: 2px; margin-right: 6px; }
 
 details { margin-top: 12px; font-size: 15px; }
-summary { color: var(--carrier); cursor: pointer; width: fit-content; }
+summary { color: var(--carrier); cursor: pointer; width: fit-content; padding: 4px 0; }
 .scroll { overflow-x: auto; }
 table { border-collapse: collapse; margin-top: 8px; font-variant-numeric: tabular-nums; }
 th, td { text-align: right; padding: 5px 16px 5px 0; border-bottom: 1px solid var(--line); white-space: nowrap; }
@@ -67,4 +67,9 @@ footer.wrap { border-top: 1px solid var(--line); padding-top: 16px; padding-bott
   .wrap { padding-left: 16px; padding-right: 16px; }
   nav { gap: 14px; font-size: 15px; white-space: nowrap; }
   .bar label { padding-bottom: 8px; }
+}
+@media (max-width: 380px) {
+  nav { font-size: 14px; white-space: normal; line-height: 1.25; }
+  nav a { padding: 9px 0 7px; }
+  th, td { padding-right: 9px; font-size: 15px; }
 }
